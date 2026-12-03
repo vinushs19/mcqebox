@@ -1,0 +1,45 @@
+'use strict';
+
+const STATES = Object.freeze({
+  IDLE: 'IDLE',
+  INITIALIZE: 'INITIALIZE',
+  DETECT_ELEMENTS: 'DETECT_ELEMENTS',
+  SELECT_OPTION_1: 'SELECT_OPTION_1',
+  REVIEW_OPTION_1: 'REVIEW_OPTION_1',
+  CHECK_RESULT_1: 'CHECK_RESULT_1',
+  SELECT_OPTION_2: 'SELECT_OPTION_2',
+  REVIEW_OPTION_2: 'REVIEW_OPTION_2',
+  CHECK_RESULT_2: 'CHECK_RESULT_2',
+  SELECT_OPTION_3: 'SELECT_OPTION_3',
+  REVIEW_OPTION_3: 'REVIEW_OPTION_3',
+  CHECK_RESULT_3: 'CHECK_RESULT_3',
+  SELECT_OPTION_4: 'SELECT_OPTION_4',
+  REVIEW_OPTION_4: 'REVIEW_OPTION_4',
+  CHECK_RESULT_4: 'CHECK_RESULT_4',
+  SUCCESS: 'SUCCESS',
+  CLICK_NEXT: 'CLICK_NEXT',
+  WAIT_FOR_NEXT_QUESTION: 'WAIT_FOR_NEXT_QUESTION',
+  RESET: 'RESET',
+  PAUSED: 'PAUSED',
+  FAILED: 'FAILED',
+});
+
+const DEFAULT_COLORS = Object.freeze({
+  GREEN: { r: 0, g: 200, b: 0 },
+});
+
+const DEFAULT_CONFIG = Object.freeze({
+  tolerance: 15,
+  scanIntervalMs: 100,
+  uiUpdateDelayMs: 250,
+  greenWaitTimeoutMs: 3000,
+  stateTimeoutMs: 5000,
+  minClusterPixels: 4,
+  failurePolicy: 'pause', // 'pause' | 'skip'
+});
+
+module.exports = {
+  STATES,
+  DEFAULT_COLORS,
+  DEFAULT_CONFIG,
+};

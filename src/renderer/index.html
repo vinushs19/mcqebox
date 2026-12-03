@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Browser Automation – Sequential Radio Clicking</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Browser Automation</h1>
+        <p class="subtitle">Sequential DOM radio button testing &amp; green feedback detection</p>
+      </div>
+      <div class="header-right">
+        <span class="badge badge-danger-outline" title="Global Emergency Stop">Emergency Stop: ESC / Ctrl+Shift+X</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Left Column: Controls, Dashboard & Settings -->
+      <section class="col">
+        <!-- Controls Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Automation Controls</h2>
+            <span class="badge badge-muted">DOM Primary + RGB Fallback</span>
+          </div>
+          <div class="btn-row">
+            <button id="btnStart" class="btn btn-primary">Start</button>
+            <button id="btnPause" class="btn btn-warning" disabled>Pause</button>
+            <button id="btnResume" class="btn btn-primary" style="display:none;">Resume</button>
+            <button id="btnStop" class="btn btn-danger" disabled>Stop</button>
+          </div>
+          <div id="pauseBanner" class="pause-banner" style="display:none;">
+            PAUSED – MANUAL MOUSE MOVEMENT. Click <b>Resume</b> to continue.
+          </div>
+        </div>
+
+        <!-- Automation Dashboard Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Automation Dashboard</h2>
+            <span id="currentStateBadge" class="state-badge state-IDLE">IDLE</span>
+          </div>
+          <div class="dashboard-grid">
+            <div class="status-item">
+              <span class="status-label">Question #</span>
+              <span id="dashQuestion" class="dash-val">1</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Attempt</span>
+              <span id="dashAttempt" class="dash-val">0 / 4</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Selected Option</span>
+              <span id="dashSelectedOption" class="dash-val truncate">None</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Review Answer Status</span>
+              <span id="dashReviewStatus" class="dash-val">Pending</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Green Detection</span>
+              <span id="dashGreenStatus" class="dash-val">Not Checked</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Next Button Status</span>
+              <span id="dashNextStatus" class="dash-val">Unknown</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Successful Questions</span>
+              <span id="dashSuccessCount" class="dash-val text-success">0</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Failed Questions</span>
+              <span id="dashFailedCount" class="dash-val text-danger">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Card -->
+        <div class="card">
+          <h2>Timing &amp; Fallback Settings</h2>
+          <div class="settings-grid">
+            <label>
+              Scan Interval (ms)
+              <input id="cfgInterval" type="number" min="20" max="5000" step="10" value="100" />
+            </label>
+            <label>
+              UI Update Delay (ms)
+              <input id="cfgUiDelay" type="number" min="0" max="3000" step="50" value="250" />
+            </label>
+            <label>
+              Green Check Window (ms)
+              <input id="cfgGreenWindow" type="number" min="0" max="10000" step="100" value="3000" />
+            </label>
+            <label>
+              State Timeout (ms)
+              <input id="cfgStateTimeout" type="number" min="500" max="30000" step="100" value="5000" />
+            </label>
+            <label>
+              RGB Green Tolerance (±)
+              <input id="cfgTolerance" type="number" min="0" max="100" value="15" />
+            </label>
+            <label>
+              If All 4 Options Fail
+              <select id="cfgFailurePolicy">
+                <option value="pause" selected>Pause Automation (Safe Default)</option>
+                <option value="skip">Click Next &amp; Continue</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="targets-section">
+            <div class="target-row">
+              <span id="greenSwatch" class="swatch" style="background: rgb(0, 200, 0);"></span>
+              <span class="target-name">Green Fallback RGB</span>
+              <div class="rgb-inputs">
+                <label>R<input id="greenR" type="number" min="0" max="255" value="0" /></label>
+                <label>G<input id="greenG" type="number" min="0" max="255" value="200" /></label>
+                <label>B<input id="greenB" type="number" min="0" max="255" value="0" /></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Built-in Browser & Activity Log -->
+      <section class="col">
+        <div class="card browser-card">
+          <div class="card-header">
+            <h2>Built-in Browser</h2>
+          </div>
+          <div class="browser-bar">
+            <button id="btnWebBack" class="btn btn-small" title="Back">&larr;</button>
+            <button id="btnWebFwd" class="btn btn-small" title="Forward">&rarr;</button>
+            <button id="btnWebReload" class="btn btn-small" title="Reload">&#x21bb;</button>
+            <input id="webUrlInput" type="text" placeholder="https://example.com" value="about:blank" />
+            <button id="btnWebGo" class="btn btn-secondary btn-small">Go</button>
+          </div>
+          <webview id="targetWebview" src="about:blank" class="target-webview"></webview>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-header">
+            <h2>Activity Log</h2>
+            <button id="btnClearLog" class="btn btn-small">Clear</button>
+          </div>
+          <div id="activityLog" class="log-box"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <canvas id="fallbackCanvas" style="display:none;"></canvas>
+  <script src="renderer.js"></script>
+</body>
+</html>
