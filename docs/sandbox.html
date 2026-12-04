@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCQ Practice Sandbox</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .quiz-card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .q-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 16px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #ffffff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .option-row:hover {
+      border-color: #94a3b8;
+    }
+    .option-row.correct {
+      border-color: rgb(0, 200, 0);
+      background: rgba(0, 200, 0, 0.12);
+    }
+    .option-row.incorrect {
+      border-color: rgb(220, 38, 38);
+      background: rgba(220, 38, 38, 0.1);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #btnReview {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    #btnNext {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    #btnNext:disabled, #btnReview:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.correct {
+      display: block;
+      background: rgba(0, 200, 0, 0.12);
+      color: rgb(0, 140, 0);
+      border: 1px solid rgb(0, 200, 0);
+    }
+    .feedback.incorrect {
+      display: block;
+      background: rgba(220, 38, 38, 0.1);
+      color: rgb(185, 28, 28);
+      border: 1px solid rgb(220, 38, 38);
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-card">
+    <div id="qMeta" class="q-meta">Question 1 of 5</div>
+    <h2 id="qText"></h2>
+    <div id="optionsContainer" class="options"></div>
+    <div class="actions">
+      <button id="btnReview" type="button">Review Answer</button>
+      <button id="btnNext" type="button" disabled>Next</button>
+    </div>
+    <div id="feedbackBox" class="feedback" role="alert"></div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        text: 'Which protocol is used to securely serve GitHub Pages over HTTPS?',
+        options: ['FTP', 'TLS / HTTPS', 'Telnet', 'ICMP'],
+        answer: 1,
+      },
+      {
+        text: 'Which HTML element is used for native single-choice options?',
+        options: ['<input type="checkbox">', '<input type="text">', '<input type="radio">', '<select multiple>'],
+        answer: 2,
+      },
+      {
+        text: 'What does DOM stand for in web browsers?',
+        options: ['Data Object Manager', 'Document Object Model', 'Dynamic Output Mode', 'Distributed Origin Map'],
+        answer: 1,
+      },
+      {
+        text: 'Which keyboard shortcut triggers Emergency Stop in MCQ Ebox?',
+        options: ['Ctrl+S', 'Alt+Tab', 'F5', 'ESC or Ctrl+Shift+X'],
+        answer: 3,
+      },
+      {
+        text: 'Which color indicates a correct answer in the feedback detector?',
+        options: ['Green', 'Purple', 'Gray', 'Yellow'],
+        answer: 0,
+      },
+    ];
+
+    let idx = 0;
+
+    const qMeta = document.getElementById('qMeta');
+    const qText = document.getElementById('qText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const btnReview = document.getElementById('btnReview');
+    const btnNext = document.getElementById('btnNext');
+    const feedbackBox = document.getElementById('feedbackBox');
+
+    function renderQuestion() {
+      const q = QUESTIONS[idx];
+      qMeta.textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+      qText.textContent = q.text;
+      optionsContainer.innerHTML = '';
+      feedbackBox.className = 'feedback';
+      feedbackBox.textContent = '';
+      btnNext.disabled = true;
+
+      q.options.forEach((opt, i) => {
+        const row = document.createElement('label');
+        row.className = 'option-row';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'mcq_opt';
+        input.id = `q${idx}_opt${i}`;
+        input.value = String(i);
+        const span = document.createElement('span');
+        span.textContent = opt;
+        row.appendChild(input);
+        row.appendChild(span);
+        optionsContainer.appendChild(row);
+      });
+    }
+
+    btnReview.addEventListener('click', () => {
+      const q = QUESTIONS[idx];
+      const rows = Array.from(optionsContainer.querySelectorAll('.option-row'));
+      rows.forEach((r) => r.classList.remove('correct', 'incorrect'));
+
+      const selected = optionsContainer.querySelector('input[type="radio"]:checked');
+      if (!selected) return;
+
+      const chosen = Number(selected.value);
+      const row = selected.closest('.option-row');
+      if (chosen === q.answer) {
+        row.classList.add('correct');
+        feedbackBox.className = 'feedback correct';
+        feedbackBox.textContent = 'Correct! Green feedback detected.';
+        btnNext.disabled = false;
+      } else {
+        row.classList.add('incorrect');
+        feedbackBox.className = 'feedback incorrect';
+        feedbackBox.textContent = 'Incorrect. Try another option.';
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      idx = (idx + 1) % QUESTIONS.length;
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>

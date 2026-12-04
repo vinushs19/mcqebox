@@ -6,6 +6,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
+    "build:web": "node scripts/build-web.js",
     "dist:win": "electron-builder --win"
   },
   "build": {
